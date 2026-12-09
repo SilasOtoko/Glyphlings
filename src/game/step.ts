@@ -106,7 +106,7 @@ export function tickMinute(ctx: Ctx) {
   pet.ageMin += 1
   pet.stageMin += 1
 
-  if (pet.stage === 'seed') {
+  if (pet.stage === 'egg') {
     if (pet.stageMin >= HATCH_MIN) evolve(ctx)
     return
   }

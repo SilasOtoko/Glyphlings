@@ -64,7 +64,7 @@ export function evolve(ctx: Ctx): boolean {
     ageMin: pet.ageMin,
   }
   switch (pet.stage) {
-    case 'seed':
+    case 'egg':
       to = 'blip'
       pet.stage = 'baby'
       pet.stageLengthMin = BABY_LENGTH
@@ -89,7 +89,7 @@ export function evolve(ctx: Ctx): boolean {
   pet.stageTrainings = 0
   resetStageTimers(ctx, pet)
 
-  if (from === 'seed') {
+  if (from === 'egg') {
     log(ctx, 'hatch', { form: to })
     if (!ctx.save.events.some((e) => e.kind === 'insight' && e.data?.reason === 'first hatch')) {
       addInsight(ctx, INSIGHT.firstHatch, 'first hatch')

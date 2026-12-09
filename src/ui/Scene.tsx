@@ -58,14 +58,14 @@ export function Scene({ save, reaction, onPetTap, onLampTap, onSweep }: Props) {
         last = now
         v.tick += 1
         const reacting = now < v.reactUntil
-        const canWalk = !reacting && !s.pet.asleep && s.pet.lightsOn && s.pet.stage !== 'seed' && !s.pet.sick
+        const canWalk = !reacting && !s.pet.asleep && s.pet.lightsOn && s.pet.stage !== 'egg' && !s.pet.sick
         if (canWalk) {
           if (v.x === v.target && Math.random() < 0.15) v.target = 10 + Math.floor(Math.random() * 26)
           if (v.x !== v.target) {
             v.facing = v.target > v.x ? 1 : -1
             v.x += v.facing
           }
-        } else if (s.pet.stage === 'seed') {
+        } else if (s.pet.stage === 'egg') {
           v.x = 24
         }
         const walking = canWalk && v.x !== v.target

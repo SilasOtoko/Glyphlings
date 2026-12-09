@@ -23,8 +23,8 @@ function openReward(ctx: Ctx) {
 function blocked(ctx: Ctx, verb: string): Out | null {
   const pet = ctx.save.pet
   const name = FORMS[pet.form].name
-  if (pet.stage === 'gone') return say('Plant a new seed to begin again.')
-  if (pet.stage === 'seed') return say(`The seed is still humming in its shell. It can't ${verb} yet.`)
+  if (pet.stage === 'gone') return say('Find a new egg to begin again.')
+  if (pet.stage === 'egg') return say(`The egg is still wobbling. It can't ${verb} yet.`)
   if (pet.asleep) return say(`Shh, ${name} is asleep.`)
   if (!pet.lightsOn) return say(`It's too dark to ${verb}. Turn the lights on first.`)
   return null
@@ -72,7 +72,7 @@ function treat(ctx: Ctx): Out {
 
 function clean(ctx: Ctx): Out {
   const pet = ctx.save.pet
-  if (pet.stage === 'gone') return say('Plant a new seed to begin again.')
+  if (pet.stage === 'gone') return say('Find a new egg to begin again.')
   if (pet.messes === 0) return say('Nothing to clean.')
   const n = pet.messes
   pet.messes = 0
@@ -82,7 +82,7 @@ function clean(ctx: Ctx): Out {
 
 function medicine(ctx: Ctx): Out {
   const pet = ctx.save.pet
-  if (pet.stage === 'gone' || pet.stage === 'seed') return say('Nothing needs medicine right now.')
+  if (pet.stage === 'gone' || pet.stage === 'egg') return say('Nothing needs medicine right now.')
   const name = FORMS[pet.form].name
   if (!pet.sick) return say(`${name} is healthy and refuses medicine.`, 'refuse')
   pet.dosesNeeded -= 1
@@ -97,7 +97,7 @@ function medicine(ctx: Ctx): Out {
 
 function lights(ctx: Ctx): Out {
   const pet = ctx.save.pet
-  if (pet.stage === 'gone') return say('Plant a new seed to begin again.')
+  if (pet.stage === 'gone') return say('Find a new egg to begin again.')
   pet.lightsOn = !pet.lightsOn
   log(ctx, 'lights', { on: pet.lightsOn, asleep: pet.asleep })
   const name = FORMS[pet.form].name
@@ -149,13 +149,13 @@ function battle(ctx: Ctx): Out {
     : say(`A wild ${foe} won this time.${pet.sick ? ' Sick pets lose battles.' : ''}`, 'refuse')
 }
 
-function plant(ctx: Ctx): Out {
+function newEgg(ctx: Ctx): Out {
   const old = ctx.save.pet
   if (old.stage !== 'gone') return say('Your Glyphling is still here.')
   const generation = old.generation + 1
   ctx.save.pet = newPet(ctx.rng, ctx.save.clock, generation)
-  log(ctx, 'plant', { generation })
-  return say('A new seed is planted. It hatches in about 3 minutes.', 'happy')
+  log(ctx, 'newEgg', { generation })
+  return say('A new egg! It hatches in about 3 minutes.', 'happy')
 }
 
 /** Pure: applies a player action at the save's current game time. */
@@ -170,7 +170,7 @@ export function reduce(save: SaveFile, action: Action): ActionResult {
     case 'lights': out = lights(ctx); break
     case 'train': out = train(ctx, action.hits); break
     case 'battle': out = battle(ctx); break
-    case 'plant': out = plant(ctx); break
+    case 'newEgg': out = newEgg(ctx); break
   }
   resolveCalls(ctx.save.pet)
   return { save: finishCtx(ctx), ...out }

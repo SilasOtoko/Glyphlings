@@ -35,7 +35,7 @@ export function addInsight(ctx: Ctx, amount: number, reason: string) {
 export function discover(ctx: Ctx, form: FormId) {
   if (ctx.save.discovered.includes(form)) return
   ctx.save.discovered.push(form)
-  if (form !== 'seed') addInsight(ctx, INSIGHT.newForm, `discovered ${form}`)
+  if (form !== 'egg') addInsight(ctx, INSIGHT.newForm, `discovered ${form}`)
 }
 
 export function careMistake(ctx: Ctx, reason: string) {
@@ -50,15 +50,15 @@ export function newPet(rng: Rng, clock: number, generation: number): Pet {
   return {
     id: `${clock.toString(36)}-${rng.int(0, 1e6).toString(36)}`,
     generation,
-    form: 'seed',
-    stage: 'seed',
+    form: 'egg',
+    stage: 'egg',
     ageMin: 0,
     stageMin: 0,
     stageLengthMin: HATCH_MIN,
     fullness: MAX_METER,
     vigor: MAX_METER,
     grit: 0,
-    weight: FORMS.seed.startWeight,
+    weight: FORMS.egg.startWeight,
     hungerTimer: Infinity,
     vigorTimer: Infinity,
     poopTimer: Infinity,
@@ -81,7 +81,7 @@ export function newPet(rng: Rng, clock: number, generation: number): Pet {
     treatsInRow: 0,
     refusingTreats: false,
     rewardUntil: 0,
-    plantedAt: clock,
+    eggAt: clock,
     ending: null,
   }
 }
@@ -90,7 +90,7 @@ export function createSave(playStyle: PlayStyle, now = Date.now(), seed = random
   const rng = makeRng(seed)
   const pet = newPet(rng, now, 1)
   const save: SaveFile = {
-    version: 1,
+    version: 2,
     playStyle,
     createdAt: now,
     clock: now,
@@ -104,12 +104,12 @@ export function createSave(playStyle: PlayStyle, now = Date.now(), seed = random
     settings: { sound: true, devSpeed: 1 },
   }
   const ctx: Ctx = { save, rng, safe: false }
-  log(ctx, 'plant', { generation: 1, playStyle })
-  discover(ctx, 'seed')
+  log(ctx, 'newEgg', { generation: 1, playStyle })
+  discover(ctx, 'egg')
   return finishCtx(ctx)
 }
 
-/** Whole game days since the seed was planted, counting from Day 1. */
+/** Whole game days since the egg appeared, counting from Day 1. */
 export function petDay(pet: Pet): number {
   return Math.floor(pet.ageMin / (24 * 60)) + 1
 }

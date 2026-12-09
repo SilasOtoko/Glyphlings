@@ -1,9 +1,9 @@
 export type PlayStyle = 'active' | 'casual'
 
-export type Stage = 'seed' | 'baby' | 'child' | 'adult' | 'gone'
+export type Stage = 'egg' | 'baby' | 'child' | 'adult' | 'gone'
 
 export type FormId =
-  | 'seed'
+  | 'egg'
   | 'blip'
   | 'sprigling'
   | 'smudgel'
@@ -28,7 +28,7 @@ export interface Pet {
   generation: number
   form: FormId
   stage: Stage
-  /** Game minutes since the seed was planted. */
+  /** Game minutes since the egg appeared. */
   ageMin: number
   /** Game minutes spent in the current stage. */
   stageMin: number
@@ -71,12 +71,12 @@ export interface Pet {
   /** Game clock (ms) until which a treat counts as a reward. */
   rewardUntil: number
 
-  plantedAt: number
+  eggAt: number
   ending: Ending | null
 }
 
 export type EventKind =
-  | 'plant'
+  | 'newEgg'
   | 'hatch'
   | 'evolve'
   | 'feed'
@@ -114,7 +114,7 @@ export interface Settings {
 }
 
 export interface SaveFile {
-  version: 1
+  version: 2
   playStyle: PlayStyle
   createdAt: number
   /** Virtual game clock in ms. Tracks real time, except after a capped Casual absence. */
@@ -139,7 +139,7 @@ export type Action =
   | { type: 'lights' }
   | { type: 'train'; hits: number }
   | { type: 'battle' }
-  | { type: 'plant' }
+  | { type: 'newEgg' }
 
 export type Reaction = 'eat' | 'happy' | 'refuse' | 'none'
 

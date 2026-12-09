@@ -50,12 +50,14 @@ function outline(g: Grid): Grid {
 }
 
 const ART: Record<FormId, FormArt> = {
-  seed: {
+  egg: {
     body: (g) => {
-      ellipse(g, 8, 10, 4.5, 5, '#B7834F')
-      ellipse(g, 7, 9, 2, 2.5, '#D9A86C')
-      rect(g, 8, 3, 1, 2, '#5BB85F')
-      rect(g, 9, 3, 2, 1, '#5BB85F')
+      ellipse(g, 8, 9.5, 4.5, 5.5, '#FFF4DC')
+      ellipse(g, 6.5, 7, 1.5, 2, '#FFFFFF')
+      ellipse(g, 9.5, 6.5, 1.2, 1, '#7FD4C1')
+      ellipse(g, 6, 11.5, 1.2, 1, '#FF9A8B')
+      ellipse(g, 10, 12, 1.5, 1.2, '#FFC94D')
+      rect(g, 4, 10, 1, 1, '#7FD4C1')
     },
     eyes: [-1, -1, -1],
     mouthY: -1,
@@ -226,7 +228,7 @@ export function drawFrame(form: FormId, anim: Anim, frame: number): Grid {
     sick: [[0, 1], [0, 1]],
     sleep: [[0, 1], [0, 1]],
   }
-  if (form === 'seed') offsets.idle = [[-1, 0], [1, 0]]
+  if (form === 'egg') offsets.idle = [[-1, 0], [1, 0]]
   const [dx, dy] = offsets[anim][frame]
   return shifted(g, dx, dy)
 }

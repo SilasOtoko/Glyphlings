@@ -35,13 +35,13 @@ export interface StageRules {
   vigorEvery: number
   /** Range for the next dropping, in game minutes. */
   poopEvery: [number, number]
-  /** Local bedtime and wake hour. Seeds never sleep. */
+  /** Local bedtime and wake hour. Eggs never sleep. */
   bedtime: number | null
   wake: number | null
 }
 
 export const STAGE_RULES: Record<Exclude<Stage, 'gone'>, StageRules> = {
-  seed: { hungerEvery: Infinity, vigorEvery: Infinity, poopEvery: [Infinity, Infinity], bedtime: null, wake: null },
+  egg: { hungerEvery: Infinity, vigorEvery: Infinity, poopEvery: [Infinity, Infinity], bedtime: null, wake: null },
   baby: { hungerEvery: paced(60), vigorEvery: paced(60), poopEvery: [paced(180), paced(240)], bedtime: 20, wake: 8 },
   child: { hungerEvery: paced(75), vigorEvery: paced(75), poopEvery: [paced(180), paced(240)], bedtime: 21, wake: 8 },
   adult: { hungerEvery: paced(90), vigorEvery: paced(90), poopEvery: [paced(180), paced(240)], bedtime: 22, wake: 8 },
@@ -63,7 +63,7 @@ export interface FormInfo {
 }
 
 export const FORMS: Record<FormId, FormInfo> = {
-  seed: { name: 'Seed', stage: 'seed', blurb: 'A humming seed', power: 0, startWeight: 5 },
+  egg: { name: 'Egg', stage: 'egg', blurb: 'Something wriggles inside', power: 0, startWeight: 5 },
   blip: { name: 'Blip', stage: 'baby', blurb: 'A newborn spark', power: 1, startWeight: 5 },
   sprigling: { name: 'Sprigling', stage: 'child', blurb: 'Leafy sprout', power: 3, startWeight: 10 },
   smudgel: { name: 'Smudgel', stage: 'child', blurb: 'Ink blob', power: 2, startWeight: 12 },

@@ -36,7 +36,7 @@ function Meter({ label, value, color }: { label: string; value: number; color: s
 
 function stageLabel(save: SaveFile) {
   const pet = save.pet
-  if (pet.stage === 'seed') return 'Seed · hatching soon'
+  if (pet.stage === 'egg') return 'Egg · hatching soon'
   if (pet.stage === 'gone') return 'Farewell'
   const stage = pet.stage[0].toUpperCase() + pet.stage.slice(1)
   return `${stage} · Day ${petDay(pet)} · ${pet.weight} g`
@@ -99,8 +99,8 @@ export function Game({ save, away, clearAway, dispatch, dev, setDevSpeed, delete
   useEffect(() => {
     if (pet.form === lastForm) return
     setLastForm(pet.form)
-    if (pet.stage === 'baby' && lastForm === 'seed') setMessage(`The seed cracked open. Say hello to ${FORMS[pet.form].name}!`)
-    else if (pet.stage !== 'seed' && pet.stage !== 'gone') setMessage(`Whoa! It evolved into ${FORMS[pet.form].name}!`)
+    if (pet.stage === 'baby' && lastForm === 'egg') setMessage(`The egg cracked open. Say hello to ${FORMS[pet.form].name}!`)
+    else if (pet.stage !== 'egg' && pet.stage !== 'gone') setMessage(`Whoa! It evolved into ${FORMS[pet.form].name}!`)
     setReaction({ anim: 'happy', eating: false, key: Date.now() })
   }, [pet.form, pet.stage, lastForm])
 
@@ -148,7 +148,7 @@ export function Game({ save, away, clearAway, dispatch, dev, setDevSpeed, delete
             Reward treat ready · {Math.floor(rewardLeft / 60)}:{String(rewardLeft % 60).padStart(2, '0')}
           </div>
         )}
-        {pet.stage === 'gone' && <EndingPanel save={save} onPlant={() => show(dispatch({ type: 'plant' }))} />}
+        {pet.stage === 'gone' && <EndingPanel save={save} onNewEgg={() => show(dispatch({ type: 'newEgg' }))} />}
       </section>
 
       <div className="message" role="status" aria-live="polite">

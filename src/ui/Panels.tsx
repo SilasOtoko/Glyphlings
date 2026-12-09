@@ -38,7 +38,7 @@ function minutesLabel(min: number) {
 
 export function WelcomeBack({ away, name, onClose }: { away: AwaySummary; name: string; onClose: () => void }) {
   const lines: string[] = []
-  if (away.hatched) lines.push('Your seed hatched!')
+  if (away.hatched) lines.push('Your egg hatched!')
   for (const f of away.evolvedTo) lines.push(`Evolved into ${FORMS[f as FormId]?.name ?? f}!`)
   if (away.hungry) lines.push(`Got hungry${away.hungry > 1 ? ` ${away.hungry} times` : ''}.`)
   if (away.tired) lines.push(`Ran low on Vigor${away.tired > 1 ? ` ${away.tired} times` : ''}.`)
@@ -71,7 +71,7 @@ export function StatusCard({ save, onClose }: { save: SaveFile; onClose: () => v
   const info = FORMS[pet.form]
   const w = sleepWindow(pet)
   const rows: [string, string][] = [
-    ['Stage', pet.stage === 'seed' ? 'Seed' : pet.stage[0].toUpperCase() + pet.stage.slice(1)],
+    ['Stage', pet.stage === 'egg' ? 'Egg' : pet.stage[0].toUpperCase() + pet.stage.slice(1)],
     ['Age', `Day ${petDay(pet)}`],
     ['Weight', `${pet.weight} g`],
     ['Health', pet.sick ? `Sick, needs ${pet.dosesNeeded} more ${pet.dosesNeeded === 1 ? 'dose' : 'doses'}` : 'Healthy'],
@@ -133,7 +133,7 @@ export function BattlePanel({ battle, onClose }: { battle: BattleShow; onClose: 
   )
 }
 
-export function EndingPanel({ save, onPlant }: { save: SaveFile; onPlant: () => void }) {
+export function EndingPanel({ save, onNewEgg }: { save: SaveFile; onNewEgg: () => void }) {
   const ending = [...save.events].reverse().find((e) => e.kind === 'ending' && e.pet === save.pet.id)
   const form = (ending?.data?.form as FormId) ?? 'blip'
   const name = FORMS[form].name
@@ -148,8 +148,8 @@ export function EndingPanel({ save, onPlant }: { save: SaveFile; onPlant: () => 
           ? `After ${days} ${days === 1 ? 'day' : 'days'}, ${name} returned to the wild and left you a keepsake for your Field Journal.`
           : `${name} wandered off to find someone with more time for it. Your Field Journal noted what went wrong.`}
       </p>
-      <button type="button" className="primary" onClick={onPlant}>
-        Plant a new seed
+      <button type="button" className="primary" onClick={onNewEgg}>
+        Find a new egg
       </button>
     </div>
   )
@@ -172,8 +172,8 @@ export function NewSave({ onStart }: { onStart: (style: PlayStyle) => void }) {
   return (
     <main className="new-save">
       <h1 className="logo">Glyphlings</h1>
-      <SpriteCanvas form="seed" size={112} label="A Glyphling seed" />
-      <p className="muted">Raise a tiny pixel spirit from a humming seed.</p>
+      <SpriteCanvas form="egg" size={112} label="A Glyphling egg" />
+      <p className="muted">Raise a tiny pixel spirit from a mysterious egg.</p>
       <fieldset className="styles">
         <legend>Choose a play style for this save</legend>
         {options.map((o) => (
@@ -186,7 +186,7 @@ export function NewSave({ onStart }: { onStart: (style: PlayStyle) => void }) {
       </fieldset>
       <p className="muted small">Every pet in this save follows the style you pick.</p>
       <button type="button" className="primary big" onClick={() => onStart(style)}>
-        Plant the seed
+        Take the egg
       </button>
     </main>
   )

@@ -1,6 +1,6 @@
 # Glyphlings
 
-A phone-first virtual pet in full-colour pixel art. Plant a seed, then feed, clean, train and battle a tiny pixel spirit as it grows from Blip to one of four adult forms in real time.
+A phone-first virtual pet in full-colour pixel art. Hatch an egg, then feed, clean, train and battle a tiny pixel spirit as it grows from Blip to one of four adult forms in real time.
 
 This is the MVP (roadmap Phases 0 and 1), plus simple training and CPU battles so treat rewards and every evolution branch already work.
 
@@ -32,7 +32,7 @@ All rates are base values divided by `PACE = 2` (`src/game/constants.ts`).
 | Fullness / Vigor drop | every 30 min (baby), 37.5 min (child), 45 min (adult); not while asleep |
 | Droppings | every 90 to 120 min; each mess risks sickness every 30 min; 4 messes means sick |
 | Calls | hunger, Vigor at zero, lights on at bedtime: answer within 15 min or it's a care mistake |
-| Stage lengths | seed 3 min, baby 12 h, child 36 h, adult 5 to 8 days (longer with good care) |
+| Stage lengths | egg 3 min, baby 12 h, child 36 h, adult 5 to 8 days (longer with good care) |
 | Bedtimes (local time) | baby 8 PM, child 9 PM, adult 10 PM; all wake at 8 AM; a newborn stays up its first hour |
 | Treats | +1 Vigor and +2 g; within 2 min after training or a battle, a reward: +2 Vigor, no weight; spoiling (Fullness and Vigor full) is a care mistake and it refuses treats until the next training or battle; 3 in a row max, a meal resets |
 | Training | 5-round timing game, 3 hits wins (+1 Vigor); every 4 sessions +1 Grit; -2 g |
@@ -45,7 +45,7 @@ Every change is logged to an append-only event list in the save, ready for the F
 
 ## Drawing the real sprites
 
-Put `<form>.png` and `<form>.json` in `public/sprites/` (Aseprite or Piskel JSON, "Hash" frames, 16 × 16). Use frame tags `idle`, `walk`, `eat`, `happy`, `refuse`, `sick` and `sleep`. Forms: seed, blip, sprigling, smudgel, lumoth, bramblet, clatterhorn, goopa. Any form without files keeps its placeholder.
+Put `<form>.png` and `<form>.json` in `public/sprites/` (Aseprite or Piskel JSON, "Hash" frames, 16 × 16). Use frame tags `idle`, `walk`, `eat`, `happy`, `refuse`, `sick` and `sleep`. Forms: egg, blip, sprigling, smudgel, lumoth, bramblet, clatterhorn, goopa. Any form without files keeps its placeholder.
 
 `node scripts/make-icons.mjs` regenerates the app icons.
 

@@ -32,7 +32,7 @@ function liveCaredLife(seed: number, trainPerStage: number, maxDays = 14) {
       lastForm = pet.form
       trainedThisStage = 0
     }
-    if (pet.stage === 'gone' || pet.stage === 'seed') continue
+    if (pet.stage === 'gone' || pet.stage === 'egg') continue
     if (pet.asleep) {
       if (pet.lightsOn) save = act(save, { type: 'lights' })
       continue
@@ -51,9 +51,9 @@ function liveCaredLife(seed: number, trainPerStage: number, maxDays = 14) {
 
 describe('hatching and evolution', () => {
   it('hatches into a Blip after 3 minutes', () => {
-    const seed = createSave('active', START, 1)
-    expect(step(seed, 2 * MIN).pet.form).toBe('seed')
-    const baby = step(seed, 3 * MIN)
+    const egg = createSave('active', START, 1)
+    expect(step(egg, 2 * MIN).pet.form).toBe('egg')
+    const baby = step(egg, 3 * MIN)
     expect(baby.pet.form).toBe('blip')
     expect(baby.events.some((e) => e.kind === 'hatch')).toBe(true)
     expect(baby.insight).toBeGreaterThan(0)
@@ -255,10 +255,10 @@ describe('full lives (Phase 1 checkpoint)', () => {
     expect(save.events.at(-1)?.kind).toBe('ending')
   })
 
-  it('a new seed can be planted after the ending', () => {
+  it('a new egg arrives after the ending', () => {
     let save = step(createSave('active', START, 5), 5 * D)
-    save = act(save, { type: 'plant' })
-    expect(save.pet.stage).toBe('seed')
+    save = act(save, { type: 'newEgg' })
+    expect(save.pet.stage).toBe('egg')
     expect(save.pet.generation).toBe(2)
   })
 })
@@ -272,5 +272,27 @@ describe('newborns', () => {
     expect(save.pet.asleep).toBe(false)
     save = step(save, 31 * MIN)
     expect(save.pet.asleep).toBe(true)
+  })
+})
+
+describe('save migrations', () => {
+  it('turns a version 1 seed save into an egg save', () => {
+    const v2 = createSave('active', START, 4)
+    const v1 = JSON.parse(serialize(v2))
+    v1.version = 1
+    v1.pet.form = 'seed'
+    v1.pet.stage = 'seed'
+    v1.pet.plantedAt = v1.pet.eggAt
+    delete v1.pet.eggAt
+    v1.discovered = ['seed']
+    v1.events = [{ t: START, pet: v1.pet.id, kind: 'plant', data: { generation: 1 } }]
+    const back = deserialize(JSON.stringify(v1))!
+    expect(back.version).toBe(2)
+    expect(back.pet.form).toBe('egg')
+    expect(back.pet.stage).toBe('egg')
+    expect(back.pet.eggAt).toBe(START)
+    expect(back.discovered).toEqual(['egg'])
+    expect(back.events[0].kind).toBe('newEgg')
+    expect(step(back, 3 * MIN).pet.form).toBe('blip')
   })
 })

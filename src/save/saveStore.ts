@@ -5,7 +5,7 @@ export const SAVE_KEY = 'glyphlings.save.v1'
 /** Events kept in localStorage. Older ones move to IndexedDB in a later phase. */
 export const MAX_EVENTS = 20_000
 
-/** JSON can't hold Infinity, so the seed's idle timers are stored as null. */
+/** JSON can't hold Infinity, so the egg's idle timers are stored as null. */
 function replacer(_key: string, value: unknown) {
   return value === Infinity ? null : value
 }
