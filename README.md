@@ -48,3 +48,7 @@ Every change is logged to an append-only event list in the save, ready for the F
 Put `<form>.png` and `<form>.json` in `public/sprites/` (Aseprite or Piskel JSON, "Hash" frames, 16 × 16). Use frame tags `idle`, `walk`, `eat`, `happy`, `refuse`, `sick` and `sleep`. Forms: seed, blip, sprigling, smudgel, lumoth, bramblet, clatterhorn, goopa. Any form without files keeps its placeholder.
 
 `node scripts/make-icons.mjs` regenerates the app icons.
+
+## Hosting
+
+Every push to `main` runs the tests, builds, and deploys to GitHub Pages (`.github/workflows/deploy.yml`). The repo needs Settings › Pages › Source set to **GitHub Actions** once. The live game is at https://silasotoko.github.io/Glyphlings/. On a phone, open it in the browser and use Add to Home Screen to install it.
