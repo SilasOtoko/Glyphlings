@@ -26,17 +26,22 @@ interface Props {
   lightsOn: boolean
   attention: Partial<Record<DockAction, boolean>>
   disabled?: boolean
+  /** Actions not shown yet, such as Train and Battle before the child stage. */
+  hidden?: DockAction[]
 }
 
 /**
  * Always-visible action dock. Tap a button, press keys 1 to 8, or drag food,
  * treats and medicine onto the scene.
  */
-export function ActionDock({ onAction, lightsOn, attention, disabled }: Props) {
+export function ActionDock({ onAction, lightsOn, attention, disabled, hidden = [] }: Props) {
+  const items = ITEMS.filter((i) => !hidden.includes(i.id))
   const [ghost, setGhost] = useState<{ id: DockAction; x: number; y: number } | null>(null)
   const drag = useRef<{ id: DockAction; sx: number; sy: number; active: boolean } | null>(null)
   const justDragged = useRef(false)
   const onActionRef = useRef(onAction)
+  const itemsRef = useRef(items)
+  itemsRef.current = items
   onActionRef.current = onAction
 
   useEffect(() => {
@@ -45,9 +50,9 @@ export function ActionDock({ onAction, lightsOn, attention, disabled }: Props) {
       const target = e.target as HTMLElement
       if (target.closest('input, textarea, [role="dialog"]')) return
       const n = Number(e.key)
-      if (n >= 1 && n <= ITEMS.length) {
+      if (n >= 1 && n <= itemsRef.current.length) {
         e.preventDefault()
-        onActionRef.current(ITEMS[n - 1].id)
+        onActionRef.current(itemsRef.current[n - 1].id)
       }
     }
     window.addEventListener('keydown', onKey)
@@ -56,8 +61,8 @@ export function ActionDock({ onAction, lightsOn, attention, disabled }: Props) {
 
   return (
     <>
-      <nav className="dock" aria-label="Care actions">
-        {ITEMS.map((item, i) => (
+      <nav className={`dock cols-${items.length > 6 ? 4 : 3}`} aria-label="Care actions">
+        {items.map((item, i) => (
           <button
             key={item.id}
             type="button"

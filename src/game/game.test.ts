@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { reduce } from './actions'
-import { DAY, HOUR, MIN, REWARD_WINDOW_MS } from './constants'
+import { DAY, HOUR, MIN, REWARD_WINDOW_MS, STAGE_RULES } from './constants'
 import { pickAdult, pickChild } from './evolution'
 import { createSave } from './state'
 import { step, sync } from './step'
@@ -11,8 +11,20 @@ const H = HOUR * MIN
 const D = DAY * MIN
 const START = Date.parse('2026-12-09T09:00:00Z') // 9 AM UTC (tests run with TZ=UTC)
 
+/** A Blip that just hatched (15 s after the egg appeared). */
 function hatched(style: 'active' | 'casual' = 'active', seed = 42): SaveFile {
-  return step(createSave(style, START, seed), 3 * MIN)
+  return step(createSave(style, START, seed), 15_000)
+}
+
+/** A child form right after the 10-minute Blip stage, with fresh meters (about 9:10 AM). */
+function grown(style: 'active' | 'casual' = 'active', seed = 42): SaveFile {
+  const save = step(hatched(style, seed), 10 * MIN)
+  const rules = STAGE_RULES.child
+  Object.assign(save.pet, {
+    fullness: 4, vigor: 4, messes: 0, calls: {}, sick: false, careMistakes: 0, stageMistakes: 0,
+    hungerTimer: rules.hungerEvery, vigorTimer: rules.vigorEvery, poopTimer: rules.poopEvery[0],
+  })
+  return save
 }
 
 function act(save: SaveFile, ...actions: Action[]): SaveFile {
@@ -61,8 +73,8 @@ describe('hatching and evolution', () => {
 
   it('picks the child by baby-stage care mistakes', () => {
     const pet = hatched().pet
-    expect(pickChild({ ...pet, stageMistakes: 3 })).toBe('sprigling')
-    expect(pickChild({ ...pet, stageMistakes: 4 })).toBe('smudgel')
+    expect(pickChild({ ...pet, stageMistakes: 1 })).toBe('sprigling')
+    expect(pickChild({ ...pet, stageMistakes: 2 })).toBe('smudgel')
   })
 
   it('picks the adult by child-stage training', () => {
@@ -76,13 +88,30 @@ describe('hatching and evolution', () => {
 })
 
 describe('meters and calls', () => {
-  it('drops Fullness every 30 min for a baby at 2x pace', () => {
-    const save = step(hatched(), 30 * MIN)
+  it('drops Fullness every 3 min for a Blip', () => {
+    const save = step(hatched(), 3 * MIN)
     expect(save.pet.fullness).toBe(3)
   })
 
-  it('counts a care mistake when a hunger call goes unanswered 15 min', () => {
+  it('evolves from Blip after 10 minutes', () => {
+    expect(step(hatched(), 9 * MIN).pet.stage).toBe('baby')
+    expect(step(hatched(), 10 * MIN).pet.stage).toBe('child')
+  })
+
+  it('a Blip call counts as a mistake after 3 minutes', () => {
     let save = hatched()
+    save.pet.fullness = 1
+    save.pet.hungerTimer = 1
+    save = step(save, MIN)
+    expect(save.pet.calls.hunger).toBeDefined()
+    save = step(save, 2 * MIN)
+    expect(save.pet.careMistakes).toBe(0)
+    save = step(save, MIN)
+    expect(save.events.some((e) => e.kind === 'mistake' && e.data?.reason === 'hunger call missed')).toBe(true)
+  })
+
+  it('counts a care mistake when a hunger call goes unanswered 15 min', () => {
+    let save = grown()
     save.pet.fullness = 1
     save.pet.hungerTimer = 1
     save = step(save, MIN)
@@ -97,7 +126,7 @@ describe('meters and calls', () => {
   })
 
   it('answering a call in time costs nothing', () => {
-    let save = hatched()
+    let save = grown()
     save.pet.fullness = 1
     save.pet.hungerTimer = 1
     save = step(save, 10 * MIN)
@@ -108,23 +137,23 @@ describe('meters and calls', () => {
   })
 
   it('refuses food when full', () => {
-    const r = reduce(hatched(), { type: 'feed' })
+    const r = reduce(grown(), { type: 'feed' })
     expect(r.reaction).toBe('refuse')
-    expect(r.save.pet.weight).toBe(5)
+    expect(r.save.pet.weight).toBe(10)
   })
 })
 
 describe('treats', () => {
   it('gives +1 Vigor and +2 g outside the reward window', () => {
-    let save = hatched()
+    let save = grown()
     save.pet.vigor = 2
     save = act(save, { type: 'treat' })
     expect(save.pet.vigor).toBe(3)
-    expect(save.pet.weight).toBe(7)
+    expect(save.pet.weight).toBe(12)
   })
 
   it('is a reward within 2 min of training: +2 Vigor, no weight', () => {
-    let save = hatched()
+    let save = grown()
     save.pet.vigor = 1
     save.pet.weight = 10
     save = act(save, { type: 'train', hits: 2 })
@@ -136,7 +165,7 @@ describe('treats', () => {
   })
 
   it('stops being a reward after 2 min', () => {
-    let save = hatched()
+    let save = grown()
     save.pet.vigor = 1
     save = act(save, { type: 'train', hits: 2 })
     save = step(save, REWARD_WINDOW_MS + 1000)
@@ -145,7 +174,7 @@ describe('treats', () => {
   })
 
   it('spoils when Fullness and Vigor are full: care mistake, then refuses until training', () => {
-    let save = hatched()
+    let save = grown()
     const r = reduce(save, { type: 'treat' })
     save = r.save
     expect(save.pet.careMistakes).toBe(1)
@@ -157,7 +186,7 @@ describe('treats', () => {
   })
 
   it('caps at 3 in a row; a meal resets the count', () => {
-    let save = hatched()
+    let save = grown()
     save.pet.vigor = 0
     save.pet.fullness = 2
     save = act(save, { type: 'treat' }, { type: 'treat' }, { type: 'treat' })
@@ -170,8 +199,8 @@ describe('treats', () => {
 
 describe('sleep', () => {
   it('sleeps at bedtime, stats freeze, and lights left on is a mistake', () => {
-    let save = hatched() // 9:03 AM
-    save = step(save, 11 * H + 20 * MIN) // 8:23 PM, past the baby's 8 PM bedtime
+    let save = grown() // about 9:10 AM
+    save = step(save, 12 * H + 13 * MIN) // about 9:23 PM, past the child's 9 PM bedtime
     expect(save.pet.asleep).toBe(true)
     const full = save.pet.fullness
     expect(save.pet.careMistakes).toBeGreaterThanOrEqual(1)
@@ -181,8 +210,8 @@ describe('sleep', () => {
   })
 
   it('turning the lights off in time avoids the mistake', () => {
-    let save = hatched()
-    save = step(save, 10 * H + 58 * MIN) // 8:01 PM
+    let save = grown()
+    save = step(save, 11 * H + 51 * MIN) // about 9:01 PM
     expect(save.pet.asleep).toBe(true)
     const before = save.pet.careMistakes
     save = act(save, { type: 'lights' })
@@ -239,7 +268,7 @@ describe('full lives (Phase 1 checkpoint)', () => {
     const evolved = save.events.filter((e) => e.kind === 'evolve').map((e) => e.data?.to)
     expect(evolved).toEqual(['sprigling', 'lumoth'])
     const days = save.pet.ageMin / DAY
-    expect(days).toBeGreaterThanOrEqual(7)
+    expect(days).toBeGreaterThanOrEqual(6)
     expect(days).toBeLessThanOrEqual(10.5)
     expect(save.insight).toBeGreaterThanOrEqual(60)
   })
@@ -265,13 +294,14 @@ describe('full lives (Phase 1 checkpoint)', () => {
 })
 
 describe('newborns', () => {
-  it('a Blip hatched at night stays awake for its first hour', () => {
+  it('a Blip hatched at night stays awake through its 10-minute stage', () => {
     const night = Date.parse('2026-12-09T23:00:00Z')
-    let save = step(createSave('active', night, 9), 3 * MIN)
+    let save = step(createSave('active', night, 9), 15_000)
     expect(save.pet.form).toBe('blip')
-    save = step(save, 30 * MIN)
+    save = step(save, 9 * MIN)
     expect(save.pet.asleep).toBe(false)
-    save = step(save, 31 * MIN)
+    save = step(save, 2 * MIN)
+    expect(save.pet.stage).toBe('child')
     expect(save.pet.asleep).toBe(true)
   })
 })

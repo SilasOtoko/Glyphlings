@@ -39,17 +39,21 @@ export interface StageRules {
   /** Local bedtime and wake hour. Eggs never sleep. */
   bedtime: number | null
   wake: number | null
+  /** Minutes a call can wait before it counts as a care mistake. */
+  callGrace: number
 }
 
 export const STAGE_RULES: Record<Exclude<Stage, 'gone'>, StageRules> = {
-  egg: { hungerEvery: Infinity, vigorEvery: Infinity, poopEvery: [Infinity, Infinity], bedtime: null, wake: null },
-  baby: { hungerEvery: paced(60), vigorEvery: paced(60), poopEvery: [paced(180), paced(240)], bedtime: 20, wake: 8 },
-  child: { hungerEvery: paced(75), vigorEvery: paced(75), poopEvery: [paced(180), paced(240)], bedtime: 21, wake: 8 },
-  adult: { hungerEvery: paced(90), vigorEvery: paced(90), poopEvery: [paced(180), paced(240)], bedtime: 22, wake: 8 },
+  egg: { hungerEvery: Infinity, vigorEvery: Infinity, poopEvery: [Infinity, Infinity], bedtime: null, wake: null, callGrace: CALL_GRACE_MIN },
+  // The Blip stage is a fast 10-minute tutorial: needs come every few minutes and calls wait 3 min.
+  baby: { hungerEvery: 3, vigorEvery: 4, poopEvery: [4, 6], bedtime: 20, wake: 8, callGrace: 3 },
+  child: { hungerEvery: paced(75), vigorEvery: paced(75), poopEvery: [paced(180), paced(240)], bedtime: 21, wake: 8, callGrace: CALL_GRACE_MIN },
+  adult: { hungerEvery: paced(90), vigorEvery: paced(90), poopEvery: [paced(180), paced(240)], bedtime: 22, wake: 8, callGrace: CALL_GRACE_MIN },
 }
 
 /** Base stage lengths (before PACE). */
-export const BABY_LENGTH = paced(1 * DAY)
+/** The Blip stage lasts 10 minutes (not paced). */
+export const BABY_LENGTH = 10
 export const CHILD_LENGTH = paced(3 * DAY)
 /** Adult lifespan is 5 days plus bonuses, paced from 10 to 16 base days. */
 export const ADULT_BASE_LENGTH = paced(10 * DAY)

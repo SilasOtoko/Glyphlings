@@ -44,7 +44,8 @@ function stageLabel(save: SaveFile) {
 
 function sleepLabel(save: SaveFile) {
   const w = sleepWindow(save.pet)
-  if (!w) return null
+  // A Blip grows up long before bedtime, so it shows no sleep time.
+  if (!w || save.pet.stage === 'baby') return null
   return save.pet.asleep ? `Wakes ${hourLabel(w.wake)}` : `Bedtime ${hourLabel(w.bedtime)}`
 }
 
@@ -71,12 +72,14 @@ export function Game({ save, away, clearAway, dispatch, dev, setDevSpeed, delete
           setPanel('status')
           return
         case 'train': {
+          if (pet.stage !== 'child' && pet.stage !== 'adult') return
           const why = cannotStart(save, 'train')
           if (why) return setMessage(why)
           setPanel('train')
           return
         }
         case 'battle': {
+          if (pet.stage !== 'child' && pet.stage !== 'adult') return
           const why = cannotStart(save, 'battle')
           if (why) return setMessage(why)
           const me = save.pet.form
@@ -100,6 +103,7 @@ export function Game({ save, away, clearAway, dispatch, dev, setDevSpeed, delete
     if (pet.form === lastForm) return
     setLastForm(pet.form)
     if (pet.stage === 'baby' && lastForm === 'egg') setMessage(`The egg cracked open. Say hello to ${FORMS[pet.form].name}!`)
+    else if (pet.stage === 'child') setMessage(`Whoa! It evolved into ${FORMS[pet.form].name}! Train and Battle are now open.`)
     else if (pet.stage !== 'egg' && pet.stage !== 'gone') setMessage(`Whoa! It evolved into ${FORMS[pet.form].name}!`)
     setReaction({ anim: 'happy', eating: false, key: Date.now() })
   }, [pet.form, pet.stage, lastForm])
@@ -155,7 +159,13 @@ export function Game({ save, away, clearAway, dispatch, dev, setDevSpeed, delete
         {message}
       </div>
 
-      <ActionDock onAction={run} lightsOn={pet.lightsOn} attention={attention} disabled={!!panel || !!battle || !!away} />
+      <ActionDock
+        onAction={run}
+        lightsOn={pet.lightsOn}
+        attention={attention}
+        disabled={!!panel || !!battle || !!away}
+        hidden={pet.stage === 'child' || pet.stage === 'adult' ? [] : ['train', 'battle']}
+      />
 
       {dev && (
         <details className="dev">

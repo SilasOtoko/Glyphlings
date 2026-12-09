@@ -29,17 +29,17 @@ All rates are base values divided by `PACE = 2` (`src/game/constants.ts`).
 
 | Thing | Value |
 | --- | --- |
-| Fullness / Vigor drop | every 30 min (baby), 37.5 min (child), 45 min (adult); not while asleep |
+| Fullness / Vigor drop | Blip every 3 / 4 min; child 37.5 min; adult 45 min; not while asleep |
 | Droppings | every 90 to 120 min; each mess risks sickness every 30 min; 4 messes means sick |
-| Calls | hunger, Vigor at zero, lights on at bedtime: answer within 15 min or it's a care mistake |
-| Stage lengths | egg 15 s, baby 12 h, child 36 h, adult 5 to 8 days (longer with good care) |
+| Calls | hunger, Vigor at zero, lights on at bedtime: answer within 15 min (3 min as a Blip) or it's a care mistake |
+| Stage lengths | egg 15 s, Blip 10 min, child 36 h, adult 5 to 8 days (longer with good care) |
 | Bedtimes (local time) | baby 8 PM, child 9 PM, adult 10 PM; all wake at 8 AM; a newborn stays up its first hour |
 | Treats | +1 Vigor and +2 g; within 2 min after training or a battle, a reward: +2 Vigor, no weight; spoiling (Fullness and Vigor full) is a care mistake and it refuses treats until the next training or battle; 3 in a row max, a meal resets |
-| Training | 5-round timing game, 3 hits wins (+1 Vigor); every 4 sessions +1 Grit; -2 g |
-| Battles | CPU only; cost 1 Vigor, -4 g; sick pets lose |
-| Evolution | 0 to 3 baby-stage mistakes: Sprigling, else Smudgel. Sprigling with 16+ child trainings and 2 or fewer mistakes: Lumoth, else Bramblet. Smudgel with 16+ trainings: Clatterhorn, else Goopa |
+| Training | unlocks at the child stage; 5-round timing game, 3 hits wins (+1 Vigor); every 4 sessions +1 Grit; -2 g |
+| Battles | unlock at the child stage; CPU only; cost 1 Vigor, -4 g; sick pets lose |
+| Evolution | 0 or 1 Blip-stage mistakes: Sprigling, else Smudgel. Sprigling with 16+ child trainings and 2 or fewer mistakes: Lumoth, else Bramblet. Smudgel with 16+ trainings: Clatterhorn, else Goopa |
 | Endings | old age: gentle send-off; 20 mistakes, 2 days hungry, or 24 h sick untreated: runs away |
-| Play styles | Active replays the whole absence; Casual replays at most 2 h with no mistakes, sickness or running away, then calls get a fresh 15 min |
+| Play styles | the choice is hidden for now and new saves are Casual; Active replays the whole absence; Casual replays at most 2 h with no mistakes, sickness or running away, then calls get a fresh 15 min |
 
 Every change is logged to an append-only event list in the save, ready for the Field Journal. Insight is already counted.
 

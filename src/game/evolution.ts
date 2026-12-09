@@ -13,7 +13,7 @@ import type { FormId, Pet } from './types'
 
 /** Care mistakes during the baby stage choose the child. */
 export function pickChild(pet: Pet): FormId {
-  return pet.stageMistakes <= 3 ? 'sprigling' : 'smudgel'
+  return pet.stageMistakes <= 1 ? 'sprigling' : 'smudgel'
 }
 
 /** Training count during the child stage chooses the adult. */

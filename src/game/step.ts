@@ -1,5 +1,4 @@
 import {
-  CALL_GRACE_MIN,
   CASUAL_CAP_MIN,
   HATCH_MS,
   INSIGHT,
@@ -117,7 +116,7 @@ export function tickMinute(ctx: Ctx) {
     const call = pet.calls[kind]!
     if (call.missed || ctx.safe) continue
     call.openMin += 1
-    if (call.openMin >= CALL_GRACE_MIN) {
+    if (call.openMin >= rules.callGrace) {
       call.missed = true
       careMistake(ctx, `${kind} call missed`)
     }

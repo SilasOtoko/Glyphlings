@@ -155,8 +155,15 @@ export function EndingPanel({ save, onNewEgg }: { save: SaveFile; onNewEgg: () =
   )
 }
 
+/**
+ * The Active/Casual choice is hidden while the early pacing is tuned; every new
+ * save is Casual. Set SHOW_PLAY_STYLE to true to bring the choice back.
+ */
+const SHOW_PLAY_STYLE = false
+const DEFAULT_STYLE: PlayStyle = 'casual'
+
 export function NewSave({ onStart }: { onStart: (style: PlayStyle) => void }) {
-  const [style, setStyle] = useState<PlayStyle>('casual')
+  const [style, setStyle] = useState<PlayStyle>(DEFAULT_STYLE)
   const options: { id: PlayStyle; title: string; body: string }[] = [
     {
       id: 'active',
@@ -174,17 +181,21 @@ export function NewSave({ onStart }: { onStart: (style: PlayStyle) => void }) {
       <h1 className="logo">Glyphlings</h1>
       <SpriteCanvas form="egg" size={112} label="A Glyphling egg" />
       <p className="muted">Raise a tiny pixel spirit from a mysterious egg.</p>
-      <fieldset className="styles">
-        <legend>Choose a play style for this save</legend>
-        {options.map((o) => (
-          <label key={o.id} className={`style-card${style === o.id ? ' selected' : ''}`}>
-            <input type="radio" name="style" value={o.id} checked={style === o.id} onChange={() => setStyle(o.id)} />
-            <span className="style-title">{o.title}</span>
-            <span className="style-body">{o.body}</span>
-          </label>
-        ))}
-      </fieldset>
-      <p className="muted small">Every pet in this save follows the style you pick.</p>
+      {SHOW_PLAY_STYLE && (
+        <>
+          <fieldset className="styles">
+            <legend>Choose a play style for this save</legend>
+            {options.map((o) => (
+              <label key={o.id} className={`style-card${style === o.id ? ' selected' : ''}`}>
+                <input type="radio" name="style" value={o.id} checked={style === o.id} onChange={() => setStyle(o.id)} />
+                <span className="style-title">{o.title}</span>
+                <span className="style-body">{o.body}</span>
+              </label>
+            ))}
+          </fieldset>
+          <p className="muted small">Every pet in this save follows the style you pick.</p>
+        </>
+      )}
       <button type="button" className="primary big" onClick={() => onStart(style)}>
         Take the egg
       </button>
