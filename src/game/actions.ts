@@ -1,5 +1,6 @@
 import { FORMS, MAX_METER, MAX_WEIGHT, MIN_WEIGHT, REWARD_WINDOW_MS, TREAT_CAP } from './constants'
 import { fight } from './battle'
+import { checkGoals } from './goals'
 import { careMistake, clone, finishCtx, log, makeCtx, newPet, type Ctx } from './state'
 import { openCall, resolveCalls } from './step'
 import type { Action, ActionResult, Reaction, SaveFile } from './types'
@@ -173,6 +174,12 @@ export function reduce(save: SaveFile, action: Action): ActionResult {
     case 'newEgg': out = newEgg(ctx); break
   }
   resolveCalls(ctx.save.pet)
+  const goals = checkGoals(ctx)
+  if (goals.length) {
+    const g = goals.map((x) => x.label).join(', ')
+    const insight = goals.reduce((n, x) => n + x.insight, 0)
+    out = { ...out, message: `${out.message} Goal done: ${g} (+${insight} Insight).` }
+  }
   return { save: finishCtx(ctx), ...out }
 }
 

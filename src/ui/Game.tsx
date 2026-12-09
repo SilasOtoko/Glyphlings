@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { cannotStart } from '../game/actions'
+import { GOALS } from '../game/goals'
 import { FORMS, MAX_METER } from '../game/constants'
 import { petDay, rewardSecondsLeft } from '../game/state'
 import { sleepWindow } from '../game/step'
@@ -117,6 +118,7 @@ export function Game({ save, away, clearAway, dispatch, dev, setDevSpeed, delete
     lights: !!pet.calls.lights,
   }
   const sleep = sleepLabel(save)
+  const openGoals = GOALS.filter((g) => !save.goalsDone.includes(g.id)).slice(0, 2)
 
   return (
     <main className="game">
@@ -158,6 +160,19 @@ export function Game({ save, away, clearAway, dispatch, dev, setDevSpeed, delete
       <div className="message" role="status" aria-live="polite">
         {message}
       </div>
+
+      {openGoals.length > 0 && pet.stage !== 'egg' && pet.stage !== 'gone' && (
+        <section className="goals" aria-label="Goals">
+          <div className="goals-title">Goals</div>
+          <ul>
+            {openGoals.map((g) => (
+              <li key={g.id}>
+                {g.label} <span className="muted">+{g.insight} Insight</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <ActionDock
         onAction={run}

@@ -5,7 +5,7 @@ import {
   DAY,
   FORMS,
   INSIGHT,
-  STAGE_RULES,
+  ratesFor,
   paced,
 } from './constants'
 import { addInsight, discover, log, type Ctx } from './state'
@@ -41,7 +41,7 @@ export function adultLength(ctx: Ctx, pet: Pet): number {
 }
 
 function resetStageTimers(ctx: Ctx, pet: Pet) {
-  const rules = STAGE_RULES[pet.stage as keyof typeof STAGE_RULES]
+  const rules = ratesFor(pet.stage as Exclude<typeof pet.stage, 'gone'>, 0)
   pet.hungerTimer = rules.hungerEvery
   pet.vigorTimer = rules.vigorEvery
   pet.poopTimer = ctx.rng.int(rules.poopEvery[0], rules.poopEvery[1])

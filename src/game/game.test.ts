@@ -327,3 +327,28 @@ describe('save migrations', () => {
     expect(step(back, 3 * MIN).pet.form).toBe('blip')
   })
 })
+
+describe('first hour', () => {
+  it('a new child gets hungry quickly, then eases to its normal pace', () => {
+    let save = grown()
+    save.pet.hungerTimer = 8
+    save = step(save, 8 * MIN)
+    expect(save.pet.fullness).toBe(3)
+    const late = grown()
+    late.pet.stageMin = 300
+    late.pet.hungerTimer = 1
+    const after = step(late, MIN)
+    expect(after.pet.hungerTimer).toBeCloseTo(37.5)
+  })
+
+  it('goals award Insight once', () => {
+    let save = grown()
+    save.pet.fullness = 2
+    const before = save.insight
+    const r = reduce(save, { type: 'feed' })
+    expect(r.message).toContain('Goal done: Feed a meal')
+    save = act(r.save, { type: 'feed' })
+    expect(save.insight).toBe(before + 5)
+    expect(save.goalsDone).toEqual(['feed'])
+  })
+})

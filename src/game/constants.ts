@@ -51,6 +51,30 @@ export const STAGE_RULES: Record<Exclude<Stage, 'gone'>, StageRules> = {
   adult: { hungerEvery: paced(90), vigorEvery: paced(90), poopEvery: [paced(180), paced(240)], bedtime: 22, wake: 8, callGrace: CALL_GRACE_MIN },
 }
 
+/** A new child's needs start quick and ease to its normal rates over this many minutes. */
+export const CHILD_WARMUP_MIN = 180
+const CHILD_WARMUP_START = { hungerEvery: 8, vigorEvery: 10, poopEvery: [15, 20] as [number, number] }
+
+export interface Rates {
+  hungerEvery: number
+  vigorEvery: number
+  poopEvery: [number, number]
+}
+
+/** Need rates for a stage, including the child's warm-up after it evolves. */
+export function ratesFor(stage: Exclude<Stage, 'gone'>, stageMin: number): Rates {
+  const rules = STAGE_RULES[stage]
+  if (stage !== 'child') return rules
+  const w = Math.min(1, stageMin / CHILD_WARMUP_MIN)
+  const mix = (a: number, b: number) => a + (b - a) * w
+  const s = CHILD_WARMUP_START
+  return {
+    hungerEvery: mix(s.hungerEvery, rules.hungerEvery),
+    vigorEvery: mix(s.vigorEvery, rules.vigorEvery),
+    poopEvery: [Math.round(mix(s.poopEvery[0], rules.poopEvery[0])), Math.round(mix(s.poopEvery[1], rules.poopEvery[1]))],
+  }
+}
+
 /** Base stage lengths (before PACE). */
 /** The Blip stage lasts 10 minutes (not paced). */
 export const BABY_LENGTH = 10

@@ -101,6 +101,7 @@ export function createSave(playStyle: PlayStyle, now = Date.now(), seed = random
     events: [],
     insight: 0,
     discovered: [],
+    goalsDone: [],
     settings: { sound: true, devSpeed: 1 },
   }
   const ctx: Ctx = { save, rng, safe: false }

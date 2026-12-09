@@ -29,7 +29,7 @@ All rates are base values divided by `PACE = 2` (`src/game/constants.ts`).
 
 | Thing | Value |
 | --- | --- |
-| Fullness / Vigor drop | Blip every 3 / 4 min; child 37.5 min; adult 45 min; not while asleep |
+| Fullness / Vigor drop | Blip every 3 / 4 min; a new child starts at 8 / 10 min and eases to 37.5 min over 3 h; adult 45 min; not while asleep |
 | Droppings | every 90 to 120 min; each mess risks sickness every 30 min; 4 messes means sick |
 | Calls | hunger, Vigor at zero, lights on at bedtime: answer within 15 min (3 min as a Blip) or it's a care mistake |
 | Stage lengths | egg 15 s, Blip 10 min, child 36 h, adult 5 to 8 days (longer with good care) |
@@ -39,6 +39,7 @@ All rates are base values divided by `PACE = 2` (`src/game/constants.ts`).
 | Battles | unlock at the child stage; CPU only; cost 1 Vigor, -4 g; sick pets lose |
 | Evolution | 0 or 1 Blip-stage mistakes: Sprigling, else Smudgel. Sprigling with 16+ child trainings and 2 or fewer mistakes: Lumoth, else Bramblet. Smudgel with 16+ trainings: Clatterhorn, else Goopa |
 | Endings | old age: gentle send-off; 20 mistakes, 2 days hungry, or 24 h sick untreated: runs away |
+| First-session goals | feed a meal, clean a mess, train 3 times, give a reward treat, win a battle: +5 Insight each, once per save |
 | Play styles | the choice is hidden for now and new saves are Casual; Active replays the whole absence; Casual replays at most 2 h with no mistakes, sickness or running away, then calls get a fresh 15 min |
 
 Every change is logged to an append-only event list in the save, ready for the Field Journal. Insight is already counted.

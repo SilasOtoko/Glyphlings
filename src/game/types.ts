@@ -96,6 +96,7 @@ export type EventKind =
   | 'ending'
   | 'insight'
   | 'away'
+  | 'goal'
 
 /** One entry in the append-only log that will feed the Field Journal. */
 export interface GameEvent {
@@ -128,6 +129,8 @@ export interface SaveFile {
   events: GameEvent[]
   insight: number
   discovered: FormId[]
+  /** First-session goals already finished (see goals.ts). */
+  goalsDone: string[]
   settings: Settings
 }
 

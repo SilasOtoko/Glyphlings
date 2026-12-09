@@ -78,6 +78,11 @@ h1, h2 { font-family: var(--pixel); font-weight: 700; margin: 0; letter-spacing:
 
 .message { min-height: 40px; font-size: 14px; text-align: center; display: grid; place-items: center; padding: 0 8px; }
 
+/* Goals */
+.goals { background: var(--panel); border-radius: 12px; padding: 8px 12px; font-size: 13px; }
+.goals-title { font-size: 11px; font-weight: 600; letter-spacing: 0.6px; text-transform: uppercase; color: var(--accent); }
+.goals ul { margin: 4px 0 0; padding-left: 18px; display: grid; gap: 2px; }
+
 /* Dock */
 .dock { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: auto; }
 .dock.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }

@@ -9,6 +9,7 @@ import {
   RUNAWAY_SICK_MIN,
   SICK_MISTAKE_MIN,
   STAGE_RULES,
+  ratesFor,
   paced,
 } from './constants'
 import { evolve } from './evolution'
@@ -125,21 +126,22 @@ export function tickMinute(ctx: Ctx) {
   updateSleep(ctx)
 
   if (!pet.asleep) {
+    const rates = ratesFor(pet.stage, pet.stageMin)
     pet.hungerTimer -= 1
     if (pet.hungerTimer <= 0) {
-      pet.hungerTimer = rules.hungerEvery
+      pet.hungerTimer = rates.hungerEvery
       pet.fullness = Math.max(0, pet.fullness - 1)
       if (pet.fullness === 0) openCall(ctx, 'hunger')
     }
     pet.vigorTimer -= 1
     if (pet.vigorTimer <= 0) {
-      pet.vigorTimer = rules.vigorEvery
+      pet.vigorTimer = rates.vigorEvery
       pet.vigor = Math.max(0, pet.vigor - 1)
       if (pet.vigor === 0) openCall(ctx, 'vigor')
     }
     pet.poopTimer -= 1
     if (pet.poopTimer <= 0) {
-      pet.poopTimer = ctx.rng.int(rules.poopEvery[0], rules.poopEvery[1])
+      pet.poopTimer = ctx.rng.int(rates.poopEvery[0], rates.poopEvery[1])
       if (pet.messes < MAX_MESSES) {
         pet.messes += 1
         log(ctx, 'mess', { messes: pet.messes })
