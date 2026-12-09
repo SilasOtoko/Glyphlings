@@ -33,6 +33,7 @@ export function migrate(raw: unknown): SaveFile | null {
   if (data.version === 1) data = v1to2(data)
   if (data.version !== 2) return null
   data.goalsDone = data.goalsDone ?? []
+  data.unlocks = data.unlocks ?? []
   const save = data as SaveFile
   for (const key of INFINITE_TIMERS) {
     if (save.pet[key] === null) save.pet[key] = Infinity

@@ -3,6 +3,7 @@ import { FORMS } from '../game/constants'
 import { petDay } from '../game/state'
 import { sleepWindow, type AwaySummary } from '../game/step'
 import type { FormId, PlayStyle, SaveFile } from '../game/types'
+import { UNLOCKS, type UnlockId } from '../game/unlocks'
 import { SpriteCanvas } from './SpriteCanvas'
 
 function Dialog({ label, children, onClose }: { label: string; children: ReactNode; onClose?: () => void }) {
@@ -203,17 +204,41 @@ export function NewSave({ onStart }: { onStart: (style: PlayStyle) => void }) {
   )
 }
 
-export function JournalNote({ insight, onClose }: { insight: number; onClose: () => void }) {
+export function InsightPanel({ save, onBuy, onClose }: { save: SaveFile; onBuy: (id: UnlockId) => void; onClose: () => void }) {
   return (
-    <Dialog label="Field Journal" onClose={onClose}>
-      <h2>Field Journal</h2>
-      <p>
-        Your Field Journal is already recording every meal, evolution and battle. It opens in a later update, once you have 60
-        Insight.
-      </p>
+    <Dialog label="Insight" onClose={onClose}>
+      <h2>Insight</h2>
       <p className="insight">
-        <strong>{insight}</strong> Insight earned
+        <strong>{save.insight}</strong> Insight to spend
       </p>
+      <p className="muted small">Earn Insight by hatching, evolving, discovering new forms and finishing goals.</p>
+      <ul className="unlocks">
+        {UNLOCKS.map((u) => {
+          const owned = save.unlocks.includes(u.id)
+          return (
+            <li key={u.id} className={owned ? 'owned' : ''}>
+              <div>
+                <div className="unlock-name">{u.name}</div>
+                <div className="muted small">{u.description}</div>
+              </div>
+              {owned ? (
+                <span className="unlock-owned">Unlocked</span>
+              ) : (
+                <button type="button" className="unlock-buy" disabled={save.insight < u.cost} onClick={() => onBuy(u.id)}>
+                  {u.cost} Insight
+                </button>
+              )}
+            </li>
+          )
+        })}
+        <li>
+          <div>
+            <div className="unlock-name">Field Journal</div>
+            <div className="muted small">Already recording every meal, evolution and battle. Opens in a later update.</div>
+          </div>
+          <span className="unlock-owned muted">Soon</span>
+        </li>
+      </ul>
       <button type="button" className="primary" onClick={onClose}>
         Close
       </button>

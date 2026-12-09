@@ -1,4 +1,4 @@
-import { FORMS, INSIGHT, MAX_METER, MIN } from './constants'
+import { FORMS, HATCH_MS, INSIGHT, MAX_METER, MIN } from './constants'
 import { makeRng, randomSeed, type Rng } from './rng'
 import type { EventKind, FormId, GameEvent, Pet, PlayStyle, SaveFile } from './types'
 
@@ -102,6 +102,7 @@ export function createSave(playStyle: PlayStyle, now = Date.now(), seed = random
     insight: 0,
     discovered: [],
     goalsDone: [],
+    unlocks: [],
     settings: { sound: true, devSpeed: 1 },
   }
   const ctx: Ctx = { save, rng, safe: false }
@@ -117,6 +118,16 @@ export function petDay(pet: Pet): number {
 
 export function rewardOpen(save: SaveFile): boolean {
   return save.clock < save.pet.rewardUntil
+}
+
+/** Seconds until the egg hatches or the pet evolves, or null for an adult or a finished life. */
+export function growthSecondsLeft(save: SaveFile): number | null {
+  const pet = save.pet
+  if (pet.stage === 'egg') return Math.max(0, Math.ceil((pet.eggAt + HATCH_MS - save.clock) / 1000))
+  if (pet.stage === 'baby' || pet.stage === 'child') {
+    return Math.max(0, Math.ceil((pet.stageLengthMin - pet.stageMin) * 60 - save.carryMs / 1000))
+  }
+  return null
 }
 
 export function rewardSecondsLeft(save: SaveFile): number {

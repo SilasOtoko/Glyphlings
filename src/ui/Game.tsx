@@ -2,12 +2,13 @@ import { useCallback, useEffect, useState } from 'react'
 import { cannotStart } from '../game/actions'
 import { GOALS } from '../game/goals'
 import { FORMS, MAX_METER } from '../game/constants'
-import { petDay, rewardSecondsLeft } from '../game/state'
+import { growthSecondsLeft, petDay, rewardSecondsLeft } from '../game/state'
+import { hasUnlock } from '../game/unlocks'
 import { sleepWindow } from '../game/step'
 import type { Action, ActionResult, FormId, SaveFile } from '../game/types'
 import { ActionDock, type DockAction } from './ActionDock'
 import { Icons } from './icons'
-import { BattlePanel, EndingPanel, hourLabel, JournalNote, StatusCard, WelcomeBack, type BattleShow } from './Panels'
+import { BattlePanel, EndingPanel, hourLabel, InsightPanel, StatusCard, WelcomeBack, type BattleShow } from './Panels'
 import { Scene, type Reaction } from './Scene'
 import { TrainingGame } from './TrainingGame'
 import type { AwaySummary } from '../game/step'
@@ -41,6 +42,13 @@ function stageLabel(save: SaveFile) {
   if (pet.stage === 'gone') return 'Farewell'
   const stage = pet.stage[0].toUpperCase() + pet.stage.slice(1)
   return `${stage} · Day ${petDay(pet)} · ${pet.weight} g`
+}
+
+function durationLabel(sec: number) {
+  if (sec < 3600) return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`
+  const h = Math.floor(sec / 3600)
+  if (h < 24) return `${h} h ${Math.floor((sec % 3600) / 60)} min`
+  return `${Math.floor(h / 24)} d ${h % 24} h`
 }
 
 function sleepLabel(save: SaveFile) {
@@ -109,7 +117,8 @@ export function Game({ save, away, clearAway, dispatch, dev, setDevSpeed, delete
     setReaction({ anim: 'happy', eating: false, key: Date.now() })
   }, [pet.form, pet.stage, lastForm])
 
-  const rewardLeft = rewardSecondsLeft(save)
+  const rewardLeft = hasUnlock(save, 'rewardTimer') ? rewardSecondsLeft(save) : 0
+  const growLeft = hasUnlock(save, 'growthTimer') ? growthSecondsLeft(save) : null
   const attention: Partial<Record<DockAction, boolean>> = {
     feed: !!pet.calls.hunger,
     treat: !!pet.calls.vigor || (rewardLeft > 0 && !pet.refusingTreats),
@@ -127,10 +136,15 @@ export function Game({ save, away, clearAway, dispatch, dev, setDevSpeed, delete
           <h1>{name}</h1>
           <div className="sub">
             {stageLabel(save)}
+            {growLeft !== null && (
+              <span className="sleep-chip">
+                {pet.stage === 'egg' ? 'Hatches' : 'Grows'} in {durationLabel(growLeft)}
+              </span>
+            )}
             {sleep && <span className="sleep-chip">{sleep}</span>}
           </div>
         </div>
-        <button type="button" className="icon-btn" aria-label="Field Journal" onClick={() => setPanel('journal')}>
+        <button type="button" className="icon-btn" aria-label={`Insight: ${save.insight}`} onClick={() => setPanel('journal')}>
           {Icons.journal}
         </button>
       </header>
@@ -204,7 +218,9 @@ export function Game({ save, away, clearAway, dispatch, dev, setDevSpeed, delete
       )}
 
       {panel === 'status' && <StatusCard save={save} onClose={() => setPanel(null)} />}
-      {panel === 'journal' && <JournalNote insight={save.insight} onClose={() => setPanel(null)} />}
+      {panel === 'journal' && (
+        <InsightPanel save={save} onBuy={(id) => show(dispatch({ type: 'unlock', id }))} onClose={() => setPanel(null)} />
+      )}
       {panel === 'train' && (
         <TrainingGame
           form={pet.form}

@@ -97,6 +97,7 @@ export type EventKind =
   | 'insight'
   | 'away'
   | 'goal'
+  | 'unlock'
 
 /** One entry in the append-only log that will feed the Field Journal. */
 export interface GameEvent {
@@ -131,6 +132,8 @@ export interface SaveFile {
   discovered: FormId[]
   /** First-session goals already finished (see goals.ts). */
   goalsDone: string[]
+  /** Features bought with Insight (see unlocks.ts). */
+  unlocks: string[]
   settings: Settings
 }
 
@@ -143,6 +146,7 @@ export type Action =
   | { type: 'train'; hits: number }
   | { type: 'battle' }
   | { type: 'newEgg' }
+  | { type: 'unlock'; id: 'rewardTimer' | 'growthTimer' }
 
 export type Reaction = 'eat' | 'happy' | 'refuse' | 'none'
 

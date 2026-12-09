@@ -40,6 +40,7 @@ All rates are base values divided by `PACE = 2` (`src/game/constants.ts`).
 | Evolution | 0 or 1 Blip-stage mistakes: Sprigling, else Smudgel. Sprigling with 16+ child trainings and 2 or fewer mistakes: Lumoth, else Bramblet. Smudgel with 16+ trainings: Clatterhorn, else Goopa |
 | Endings | old age: gentle send-off; 20 mistakes, 2 days hungry, or 24 h sick untreated: runs away |
 | First-session goals | feed a meal, clean a mess, train 3 times, give a reward treat, win a battle: +5 Insight each, once per save |
+| Insight unlocks | spend Insight in the Insight panel (book button): Growth timer 25, Treat timer 30 |
 | Play styles | the choice is hidden for now and new saves are Casual; Active replays the whole absence; Casual replays at most 2 h with no mistakes, sickness or running away, then calls get a fresh 15 min |
 
 Every change is logged to an append-only event list in the save, ready for the Field Journal. Insight is already counted.

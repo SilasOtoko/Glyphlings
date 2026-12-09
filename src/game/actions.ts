@@ -1,6 +1,7 @@
 import { FORMS, MAX_METER, MAX_WEIGHT, MIN_WEIGHT, REWARD_WINDOW_MS, TREAT_CAP } from './constants'
 import { fight } from './battle'
 import { checkGoals } from './goals'
+import { buyUnlock } from './unlocks'
 import { careMistake, clone, finishCtx, log, makeCtx, newPet, type Ctx } from './state'
 import { openCall, resolveCalls } from './step'
 import type { Action, ActionResult, Reaction, SaveFile } from './types'
@@ -172,6 +173,7 @@ export function reduce(save: SaveFile, action: Action): ActionResult {
     case 'train': out = train(ctx, action.hits); break
     case 'battle': out = battle(ctx); break
     case 'newEgg': out = newEgg(ctx); break
+    case 'unlock': out = say(buyUnlock(ctx, action.id)); break
   }
   resolveCalls(ctx.save.pet)
   const goals = checkGoals(ctx)

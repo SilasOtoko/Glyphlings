@@ -134,6 +134,14 @@ h1, h2 { font-family: var(--pixel); font-weight: 700; margin: 0; letter-spacing:
 .insight { font-size: 15px; }
 .insight strong { font-family: var(--pixel); color: var(--accent); font-size: 22px; }
 
+/* Unlocks */
+.unlocks { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.unlocks li { display: flex; gap: 12px; align-items: center; justify-content: space-between; background: #2b2758; border-radius: 12px; padding: 10px 12px; }
+.unlock-name { font-weight: 600; }
+.unlock-buy { min-height: 44px; min-width: 96px; border-radius: 12px; border: none; background: var(--accent); color: var(--bg); font-weight: 600; cursor: pointer; flex: none; }
+.unlock-buy:disabled { background: var(--pip-off); color: var(--muted); cursor: default; }
+.unlock-owned { font-size: 13px; color: #7fd4c1; flex: none; }
+
 /* Training */
 .training { align-items: center; text-align: center; }
 .train-sprite { padding: 8px; border-radius: 16px; transition: background 0.2s; }

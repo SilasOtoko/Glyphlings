@@ -352,3 +352,26 @@ describe('first hour', () => {
     expect(save.goalsDone).toEqual(['feed'])
   })
 })
+
+describe('insight unlocks', () => {
+  it('spends Insight once and refuses when short', () => {
+    let save = grown()
+    save.insight = 32
+    save = reduce(save, { type: 'unlock', id: 'rewardTimer' }).save
+    expect(save.unlocks).toEqual(['rewardTimer'])
+    expect(save.insight).toBe(2)
+    const r = reduce(save, { type: 'unlock', id: 'growthTimer' })
+    expect(r.save.unlocks).toEqual(['rewardTimer'])
+    expect(r.message).toContain('needs 25 Insight')
+    expect(reduce(save, { type: 'unlock', id: 'rewardTimer' }).save.insight).toBe(2)
+  })
+
+  it('counts down to the next evolution', async () => {
+    const { growthSecondsLeft } = await import('./state')
+    const egg = createSave('active', START, 1)
+    expect(growthSecondsLeft(egg)).toBe(15)
+    const left = growthSecondsLeft(step(hatched(), 4 * MIN))!
+    expect(left).toBeGreaterThan(5 * 60)
+    expect(left).toBeLessThanOrEqual(6 * 60)
+  })
+})
