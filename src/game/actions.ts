@@ -155,7 +155,7 @@ function newEgg(ctx: Ctx): Out {
   const generation = old.generation + 1
   ctx.save.pet = newPet(ctx.rng, ctx.save.clock, generation)
   log(ctx, 'newEgg', { generation })
-  return say('A new egg! It hatches in about 3 minutes.', 'happy')
+  return say('A new egg! It hatches in a few seconds.', 'happy')
 }
 
 /** Pure: applies a player action at the save's current game time. */

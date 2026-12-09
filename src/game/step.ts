@@ -1,7 +1,7 @@
 import {
   CALL_GRACE_MIN,
   CASUAL_CAP_MIN,
-  HATCH_MIN,
+  HATCH_MS,
   INSIGHT,
   MAX_MESSES,
   MIN,
@@ -106,10 +106,8 @@ export function tickMinute(ctx: Ctx) {
   pet.ageMin += 1
   pet.stageMin += 1
 
-  if (pet.stage === 'egg') {
-    if (pet.stageMin >= HATCH_MIN) evolve(ctx)
-    return
-  }
+  // Eggs hatch on their own timer in advanceCtx.
+  if (pet.stage === 'egg') return
 
   const rules = STAGE_RULES[pet.stage]
 
@@ -182,8 +180,25 @@ export function tickMinute(ctx: Ctx) {
   }
 }
 
-/** Advances a working context by game milliseconds, ticking on each whole minute. */
+/**
+ * Advances a working context by game milliseconds, ticking on each whole
+ * minute. An egg hatches at its exact moment, HATCH_MS after it appeared.
+ */
 export function advanceCtx(ctx: Ctx, ms: number) {
+  const pet = ctx.save.pet
+  if (pet.stage === 'egg') {
+    const untilHatch = Math.max(0, pet.eggAt + HATCH_MS - ctx.save.clock)
+    if (ms >= untilHatch) {
+      advanceTicks(ctx, untilHatch)
+      evolve(ctx)
+      advanceTicks(ctx, ms - untilHatch)
+      return
+    }
+  }
+  advanceTicks(ctx, ms)
+}
+
+function advanceTicks(ctx: Ctx, ms: number) {
   const save = ctx.save
   let remaining = Math.max(0, ms)
   while (save.carryMs + remaining >= MIN) {

@@ -1,4 +1,4 @@
-import { FORMS, INSIGHT, MAX_METER, MIN, HATCH_MIN } from './constants'
+import { FORMS, INSIGHT, MAX_METER, MIN } from './constants'
 import { makeRng, randomSeed, type Rng } from './rng'
 import type { EventKind, FormId, GameEvent, Pet, PlayStyle, SaveFile } from './types'
 
@@ -54,7 +54,7 @@ export function newPet(rng: Rng, clock: number, generation: number): Pet {
     stage: 'egg',
     ageMin: 0,
     stageMin: 0,
-    stageLengthMin: HATCH_MIN,
+    stageLengthMin: Infinity,
     fullness: MAX_METER,
     vigor: MAX_METER,
     grit: 0,

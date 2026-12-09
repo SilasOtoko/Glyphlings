@@ -3,7 +3,7 @@ import type { FormId, Stage } from './types'
 /**
  * Game PACE. Rates (meter drops, droppings, sickness rolls) and stage lengths
  * are base values divided by PACE. Player-facing deadlines (15 min to answer a
- * call, 2 min reward window, 3 min hatch, neglect limits) are not paced.
+ * call, 2 min reward window, 15 s hatch, neglect limits) are not paced.
  */
 export const PACE = 2
 
@@ -15,7 +15,8 @@ export const MAX_METER = 4
 export const CALL_GRACE_MIN = 15
 export const REWARD_WINDOW_MS = 2 * MIN
 export const TREAT_CAP = 3
-export const HATCH_MIN = 3
+/** The egg hatches this long after it appears (real ms, not paced). */
+export const HATCH_MS = 15_000
 export const MAX_MESSES = 4
 export const MIN_WEIGHT = 5
 export const MAX_WEIGHT = 99

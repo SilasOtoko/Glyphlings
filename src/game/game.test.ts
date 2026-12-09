@@ -50,10 +50,10 @@ function liveCaredLife(seed: number, trainPerStage: number, maxDays = 14) {
 }
 
 describe('hatching and evolution', () => {
-  it('hatches into a Blip after 3 minutes', () => {
+  it('hatches into a Blip after 15 seconds', () => {
     const egg = createSave('active', START, 1)
-    expect(step(egg, 2 * MIN).pet.form).toBe('egg')
-    const baby = step(egg, 3 * MIN)
+    expect(step(egg, 14_000).pet.form).toBe('egg')
+    const baby = step(egg, 15_000)
     expect(baby.pet.form).toBe('blip')
     expect(baby.events.some((e) => e.kind === 'hatch')).toBe(true)
     expect(baby.insight).toBeGreaterThan(0)
@@ -227,6 +227,7 @@ describe('play styles and catch-up', () => {
     const save = createSave('casual', START, 3)
     const back = deserialize(serialize(save))!
     expect(back.pet.hungerTimer).toBe(Infinity)
+    expect(back.pet.stageLengthMin).toBe(Infinity)
     expect(back.playStyle).toBe('casual')
   })
 })

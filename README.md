@@ -32,7 +32,7 @@ All rates are base values divided by `PACE = 2` (`src/game/constants.ts`).
 | Fullness / Vigor drop | every 30 min (baby), 37.5 min (child), 45 min (adult); not while asleep |
 | Droppings | every 90 to 120 min; each mess risks sickness every 30 min; 4 messes means sick |
 | Calls | hunger, Vigor at zero, lights on at bedtime: answer within 15 min or it's a care mistake |
-| Stage lengths | egg 3 min, baby 12 h, child 36 h, adult 5 to 8 days (longer with good care) |
+| Stage lengths | egg 15 s, baby 12 h, child 36 h, adult 5 to 8 days (longer with good care) |
 | Bedtimes (local time) | baby 8 PM, child 9 PM, adult 10 PM; all wake at 8 AM; a newborn stays up its first hour |
 | Treats | +1 Vigor and +2 g; within 2 min after training or a battle, a reward: +2 Vigor, no weight; spoiling (Fullness and Vigor full) is a care mistake and it refuses treats until the next training or battle; 3 in a row max, a meal resets |
 | Training | 5-round timing game, 3 hits wins (+1 Vigor); every 4 sessions +1 Grit; -2 g |

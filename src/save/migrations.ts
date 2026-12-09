@@ -1,6 +1,6 @@
 import type { SaveFile } from '../game/types'
 
-const INFINITE_TIMERS = ['hungerTimer', 'vigorTimer', 'poopTimer'] as const
+const INFINITE_TIMERS = ['hungerTimer', 'vigorTimer', 'poopTimer', 'stageLengthMin'] as const
 
 type Raw = Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
 
